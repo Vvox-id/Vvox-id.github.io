@@ -219,15 +219,13 @@ dialog p{margin:10px 0;font-size:14px;color:#d6dde6}
     <button class="btn alt" id="btn-galeri" title="Buka Galeri Grid">▦ Galeri</button>
     <button class="btn alt" id="info-btn">Tentang</button>
     <button class="btn" id="donasi">☕ Donasi</button>
-    <a class="btn" href="https://foto360.vvox.win" target="_blank" rel="noopener">Lihat Versi Full</a>
+    <a class="btn" href="https://360.vvox.win" target="_blank" rel="noopener">Lihat Versi Full</a>
   </div>
   <div class="topbar-row">
     <select id="res-select" title="Pilih kualitas gambar">
       <option value="web">Hemat (WebP)</option>
       <option value="full">Utama (WebP)</option>
-      <option value="foto">Asli</option>
     </select>
-    <a class="btn alt" id="asli" download>Unduh</a>
   </div>
 </div>
 
@@ -364,7 +362,6 @@ function muatPano(f) {
 
   let sumber = "web/" + wp;
   if (modeDipakai === "full") sumber = "full/" + wp;
-  if (modeDipakai === "foto") sumber = "foto/" + f.file;
 
 view = pannellum.viewer("pano", {
     type: "equirectangular",
@@ -384,18 +381,9 @@ view = pannellum.viewer("pano", {
 
 
   if (terlaluBesar && modeRes !== "web") {
-    tampilNotif(`Batas layar ${MAX_TEX}px)`, null, "foto/" + f.file);
+    tampilNotif(`Batas layar ${MAX_TEX}px)`, null, "https://360.vvox.win");
   } else if (modeDipakai === "web") {
-    tampilNotif("Mode hemat (WebP)", () => {
-      modeRes = terlaluBesar ? "web" : "full";
-      localStorage.setItem("modeRes", modeRes);
-      resSelect.value = modeRes;
-      if (terlaluBesar) {
-        window.open("foto/" + f.file, "_blank", "noopener");
-      } else {
-        muatPano(f);
-      }
-    });
+    tampilNotif("Mode hemat (WebP)");
   } else {
     $("notif").hidden = true;
   }
@@ -414,7 +402,6 @@ function pilih(f) {
   aktifFile = f.file;
   tandaiAktif();
   muatPano(f);
-  $("asli").href = "foto/" + f.file;
   $("judul").textContent = f.judul;
   $("lokasi").textContent = f.lokasi;
 }
