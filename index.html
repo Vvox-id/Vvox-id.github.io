@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fathin Harits Firdaus (Vvox) — Mahasiswa Teknik Komputer PENS</title>
+  <meta name="description" content="Portofolio pribadi Fathin Harits Firdaus (Vvox). Mahasiswa D4 Teknik Komputer di PENS, Surabaya. Self-hosting, Linux &amp; Android, hardware tinkering, dan otomasi." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a href="#content" class="skip-link">Langsung ke konten</a>
+
+  <header class="header" id="header">
+    <div class="header-inner container">
+      <a href="#" class="logo" aria-label="Beranda">V<span class="logo-accent">vox</span>.</a>
+      <button class="nav-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="nav-list">
+        <span class="nav-toggle-bar"></span>
+      </button>
+      <nav class="nav" id="nav-list">
+        <ul class="nav-list">
+          <li><a href="#hero">Beranda</a></li>
+          <li><a href="#stack">Keahlian</a></li>
+          <li><a href="#projects">Proyek</a></li>
+          <li><a href="#contact">Kontak</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <section class="hero reveal" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <p class="hero-kicker">Portofolio Pribadi</p>
+          <h1>Fathin Harits Firdaus <span class="handle">(Vvox)</span></h1>
+          <p class="hero-role">Mahasiswa D4 Teknik Komputer — Politeknik Elektronika Negeri Surabaya (PENS)</p>
+          <p class="hero-loc">📍 Surabaya, Indonesia</p>
+          <p class="hero-desc">Mahasiswa Teknik Komputer dengan minat di self-hosting, sistem Linux &amp; Android, hardware tinkering, dan otomasi. Saya bangun dan mengelola infrastruktur sendiri, dari server ponsel bekas hingga otomatisasi alur kerja.</p>
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary">Lihat Proyek</a>
+            <a href="https://github.com/Vvox-id" class="btn btn-outline" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="hero-preview">
+          <div class="terminal-card">
+            <div class="terminal-bar">
+              <div class="term-dots"><span></span><span></span><span></span></div>
+              <div class="term-title">vvox@a51:~$</div>
+            </div>
+            <div class="term-body">
+              <div class="term-line"><span class="prompt">vvox@a51:~</span><span class="cmd"> neofetch</span></div>
+              <div class="term-line out">OS: Debian (proot) on Termux</div>
+              <div class="term-line out">Host: Galaxy A51 (headless)</div>
+              <div class="term-line out">Services: 9Router · n8n · Vaultwarden · ttyd · Hermes</div>
+              <div class="term-line out">Tunnel: cloudflared</div>
+              <div class="term-line blink">vvox@a51:~$ <span class="cursor">_</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stack reveal" id="stack">
+      <div class="container">
+        <h2 class="section-title">Tech Stack &amp; Keahlian</h2>
+        <p class="section-sub">Alat dan teknologi yang saya gunakan sehari-hari.</p>
+        <div class="stack-grid">
+          <div class="chip">C Programming</div>
+          <div class="chip">Linux &amp; Termux</div>
+          <div class="chip">Docker / Debian proot</div>
+          <div class="chip">Cloudflare Tunnel</div>
+          <div class="chip">n8n Automation</div>
+          <div class="chip">Digital Logic Design</div>
+          <div class="chip">Hardware Maintenance</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="projects reveal" id="projects">
+      <div class="container">
+        <h2 class="section-title">Proyek Pilihan</h2>
+        <p class="section-sub">Beberapa karya yang saya puas bangun dan pelajari darinya.</p>
+        <div class="project-grid">
+          <article class="project-card reveal">
+            <h3>Galaxy A51 Self-Hosted Homelab</h3>
+            <p>Mengubah smartphone bekas menjadi headless home server berbasis Termux &amp; Debian proot yang menjalankan 9Router, n8n, Hermes Agent, Vaultwarden, ttyd, dan Cloudflare Tunnel.</p>
+            <div class="card-tags">
+              <span>Termux</span><span>Debian proot</span><span>n8n</span><span>Cloudflare Tunnel</span>
+            </div>
+            <a href="https://github.com/Vvox-id" class="card-link" target="_blank" rel="noopener">Lihat di GitHub <span>→</span></a>
+          </article>
+          <article class="project-card reveal">
+            <h3>Custom scrcpy Virtual Display Launcher</h3>
+            <p>Skrip otomasi ADB dan scrcpy untuk menjalankan lingkungan desktop Android dan virtual display multi-window dari Windows.</p>
+            <div class="card-tags">
+              <span>scrcpy</span><span>ADB</span><span>Windows</span><span>Otomatisasi</span>
+            </div>
+            <a href="https://github.com/Vvox-id" class="card-link" target="_blank" rel="noopener">Lihat di GitHub <span>→</span></a>
+          </article>
+          <article class="project-card reveal">
+            <h3>Traffic &amp; Deceleration Analysis</h3>
+            <p>Proyek lapangan 10 minggu menganalisis perlambatan kendaraan dan efisiensi arus lalu lintas di lima ruas jalan berlubang di Surabaya.</p>
+            <div class="card-tags">
+              <span>Analisis Lalu Lintas</span><span>Surabaya</span><span>Lapangan</span><span>10 Minggu</span>
+            </div>
+            <a href="https://github.com/Vvox-id" class="card-link" target="_blank" rel="noopener">Lihat di GitHub <span>→</span></a>
+          </article>
+          <article class="project-card reveal">
+            <h3>AWS AI Academy 2026</h3>
+            <p>Program pelatihan Python, dasar machine learning, dan arsitektur cloud dari AWS.</p>
+            <div class="card-tags">
+              <span>Python</span><span>Machine Learning</span><span>AWS</span><span>Cloud</span>
+            </div>
+            <a href="https://github.com/Vvox-id" class="card-link" target="_blank" rel="noopener">Lihat di GitHub <span>→</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact reveal" id="contact">
+      <div class="container">
+        <h2 class="section-title">Kontak</h2>
+        <p class="section-sub">Terbuka untuk kolaborasi, diskusi teknis, atau ngobrol soal self-hosting.</p>
+        <div class="contact-links">
+          <a href="https://github.com/Vvox-id" class="btn btn-primary" target="_blank" rel="noopener">
+            <span class="link-icon">↗</span> GitHub: @Vvox-id
+          </a>
+          <p class="contact-note">Alamat email pribadi sengaja tidak ditampilkan di halaman ini.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Fathin Harits Firdaus (Vvox). Dibuat dengan HTML, CSS, dan JavaScript murni — dihosting melalui GitHub Pages.</p>
+      <p class="footer-note">Dibangun dan dijalankan dari Galaxy A51 melalui Termux + Cloudflare Tunnel.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
