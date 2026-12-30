@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VVOX 360 — Foto Keliling Dunia</title>
+<link rel="stylesheet" href="lib/pannellum.css">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font:15px/1.4 system-ui,sans-serif}
+#pano{position:fixed;inset:0;height:100dvh}
+.pnlm-controls-container{left:auto;right:12px;top:108px}
+.top{position:fixed;top:10px;right:10px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 40px);display:flex;gap:8px;z-index:2}
+.btn{background:#ffb547;color:#1b1200;border-radius:99px;padding:9px 16px;font-weight:600;text-decoration:none;border:0;font:600 15px system-ui;cursor:pointer}
+.alt{background:#000a;color:#fff}
+#info{position:fixed;right:12px;bottom:14px;text-align:right;text-shadow:0 1px 6px #000;z-index:2;pointer-events:none}
+#info small{display:block}
+#laci{--w:190px;position:fixed;top:0;bottom:0;left:0;width:var(--w);transform:translateX(-100%);transition:transform .25s;z-index:3;display:flex;flex-direction:column;background:#111}
+#sort-bar{padding:10px 14px;background:rgba(20,24,30,.92);backdrop-filter:blur(8px);border-bottom:1px solid #ffffff1a;display:flex;flex-direction:column;gap:8px}
+#sort-select{width:100%;padding:7px 26px 7px 12px;background:#1e242e;color:#fff;border:1px solid #ffffff26;border-radius:10px;font:500 12px system-ui;cursor:pointer;outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;transition:border-color .15s}
+#sort-select:hover,#sort-select:focus{border-color:#ffb547}
+#grid-toggle-wrap{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#1e242e;border:1px solid #ffffff1a;border-radius:10px;font:12px system-ui;color:#d6dde6;cursor:pointer;user-select:none;transition:border-color .15s}
+#grid-toggle-wrap:hover{border-color:#ffffff40}
+#grid-toggle{accent-color:#ffb547;width:14px;height:14px;cursor:pointer;margin:0}
+#laci.mode-2{--w:250px}
+#film.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:8px 14px;align-content:start}
+#film.grid-2 button{margin:0;border-width:2px}
+#film.grid-2 span{font-size:10px;padding:3px 3px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#film.grid-2 small{font-size:9px;padding:0 3px 4px}
+@media(max-width:600px){#laci.mode-2{--w:210px}}
+#film{flex:1;overflow-y:auto;overscroll-behavior:contain;background:#111;padding:6px 18px}
+#film,#film button{background-image:repeating-linear-gradient(#ddd 0 8px,transparent 8px 18px),repeating-linear-gradient(#ddd 0 8px,transparent 8px 18px);background-size:6px 100%;background-position:5px 0,right 5px top;background-repeat:no-repeat;background-attachment:local}
+#film button{background:none;display:block;width:100%;border:3px solid #333;border-radius:6px;margin:8px 0;padding:0;color:#fff;cursor:pointer;overflow:hidden;font:12px system-ui}
+#film button.aktif{border-color:#ffb547}
+#film img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+#film span{display:block;padding:4px 4px 2px}
+#film small{display:block;padding:0 4px 5px;color:#aaa;font-size:10.5px}
+#gagang{position:absolute;left:100%;top:50%;margin-top:-45px;width:26px;height:90px;border:0;border-radius:0 12px 12px 0;background:#111d;color:#fff;font-size:18px;cursor:grab;touch-action:none}
+#globe{position:fixed;inset:0;width:100%;height:100%;background:#05080f;z-index:1;touch-action:none;cursor:grab}
+#globe[hidden]{display:none}
+dialog{margin:auto;max-width:min(360px,92vw);border:0;border-radius:14px;padding:22px;background:#161c24;color:#fff;text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog p{margin:10px 0;font-size:14px;color:#d6dde6}
+.qr-wrap{background:#fff;border-radius:12px;padding:12px;display:inline-block;margin:10px auto 14px}
+.qr-wrap img{display:block;width:220px;height:220px;object-fit:contain}
+.dialog-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+#res-select{background:#161c24cc;color:#fff;border:1px solid #444;border-radius:99px;padding:4px 10px;font:12px system-ui;cursor:pointer;outline:none}
+#notif{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);background:#161c24e6;color:#fff;padding:6px 10px 6px 14px;border-radius:99px;font:12px system-ui;display:flex;align-items:center;gap:8px;z-index:5;box-shadow:0 4px 16px #0008;border:1px solid #333;max-width:94vw;white-space:nowrap}
+#notif[hidden]{display:none}
+#notif button{background:#ffb547;color:#1b1200;border:0;border-radius:99px;padding:4px 10px;font:600 12px system-ui;cursor:pointer;white-space:nowrap}
+#notif a{color:#ffb547;text-decoration:none;font-weight:600;white-space:nowrap}
+#notif #notif-tutup{background:transparent;color:#aaa;padding:2px 6px;font-size:14px;line-height:1;border-radius:50%}
+#notif #notif-tutup:hover{color:#fff;background:#ffffff1a}
+#notif #notif-tutup{background:transparent;color:#aaa;padding:2px 6px;font-size:14px;line-height:1;border-radius:50%}
+#notif #notif-tutup:hover{color:#fff;background:#ffffff1a}
+#notif-atas{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#161c24e6;color:#fff;padding:6px 10px 6px 14px;border-radius:99px;font:12px system-ui;display:flex;align-items:center;gap:8px;z-index:6;box-shadow:0 4px 16px #0008;border:1px solid #333;max-width:94vw;white-space:nowrap}
+#notif-atas[hidden]{display:none}
+#notif-atas #notif-atas-tutup{background:transparent;color:#aaa;padding:2px 6px;font-size:14px;line-height:1;border:0;border-radius:50%;cursor:pointer}
+#notif-atas #notif-atas-tutup:hover{color:#fff;background:#ffffff1a}
+@media(max-width:600px){.top{left:10px;max-width:none}.pnlm-controls-container{top:120px}#laci{--w:165px}}
+/* Toolbar kanan atas jadi 2 baris rapi & modern */
+.topbar-kanan {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 10;
+}
+.topbar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.topbar-row .btn,
+.topbar-row select {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid #ffffff26;
+  border-radius: 99px;
+  font-size: 12px;
+}
+
+/* Modal Galeri Full-Screen Responsif */
+#galeri-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 20, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+#galeri-modal[hidden] { display: none; }
+
+.galeri-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ffffff1a;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+}
+.galeri-header h3 { margin: 0; font-size: 16px; font-weight: 600; }
+#galeri-tutup {
+  background: #ffffff1a;
+  color: #fff;
+  border: 0;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+  cursor: pointer;
+}
+#galeri-tutup:hover { background: #ffffff33; }
+
+#galeri-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  padding: 16px 2px 24px;
+}
+@media (max-width: 600px) {
+  #galeri-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
+
+.galeri-card {
+  background: #161c24;
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  display: flex;
+  flex-direction: column;
+}
+.galeri-card:hover {
+  transform: translateY(-2px);
+  border-color: #6ea8fe;
+}
+.galeri-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+.galeri-card-info {
+  padding: 8px 10px;
+  color: #e6edf3;
+  font-family: system-ui, sans-serif;
+}
+.galeri-card-info strong {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.galeri-card-info small {
+  color: #8b949e;
+  font-size: 11px;
+}
+</style>
+</head>
+<body>
+<div id="pano"></div>
+<canvas id="globe" aria-label="Bola dunia lokasi foto" hidden></canvas>
+
+<aside id="laci">
+  <div id="sort-bar">
+    <select id="sort-select" aria-label="Urutkan foto">
+      <option value="date-desc">Waktu: Terbaru</option>
+      <option value="date-asc">Waktu: Terlama</option>
+      <option value="name-asc">Nama: A – Z</option>
+      <option value="name-desc">Nama: Z – A</option>
+    </select>
+    <label id="grid-toggle-wrap">
+      <input type="checkbox" id="grid-toggle">
+      <span>2 grid ke bawah</span>
+    </label>
+  </div>
+  <div id="film"></div>
+  <button id="gagang" aria-label="Buka atau tutup daftar foto">⋮</button>
+</aside>
+
+<dialog id="tentang">
+  <h2>VVOX 360</h2>
+  <p>Kumpulan foto 360° dari berbagai tempat. Geser untuk melihat sekeliling atau pilih foto dari rol film.</p>
+  <p>Kami menerima kritik dan masukan:<br><a href="mailto:vvoxcreator@gmail.com" style="color:#7dd3fc">vvoxcreator@gmail.com</a></p>
+  <form method="dialog"><button class="btn">Tutup</button></form>
+</dialog>
+
+<dialog id="modal-donasi">
+  <h2>Dukung VVOX 360 ☕</h2>
+  <p>Scan QR Saweria di bawah ini atau buka tautan langsung.</p>
+  <div class="qr-wrap">
+    <img id="qr-img" alt="QR Saweria">
+  </div>
+  <div class="dialog-actions">
+    <a class="btn" id="saweria-link" target="_blank" rel="noopener">Buka Saweria</a>
+    <form method="dialog"><button class="btn alt">Tutup</button></form>
+  </div>
+</dialog>
+
+<div class="topbar-kanan">
+  <div class="topbar-row">
+    <button class="btn alt" id="btn-galeri" title="Buka Galeri Grid">▦ Galeri</button>
+    <button class="btn alt" id="info-btn">Tentang</button>
+    <button class="btn" id="donasi">☕ Donasi</button>
+    <a class="btn" href="https://foto360.vvox.win" target="_blank" rel="noopener">Lihat Versi Full</a>
+  </div>
+  <div class="topbar-row">
+    <select id="res-select" title="Pilih kualitas gambar">
+      <option value="web">Hemat (WebP)</option>
+      <option value="full">Utama (WebP)</option>
+      <option value="foto">Asli</option>
+    </select>
+    <a class="btn alt" id="asli" download>Unduh</a>
+  </div>
+</div>
+
+<div id="galeri-modal" hidden>
+  <div class="galeri-header">
+    <h3>Galeri 360° (<span id="galeri-jumlah">0</span> foto)</h3>
+    <button id="galeri-tutup" aria-label="Tutup galeri">✕</button>
+  </div>
+  <div id="galeri-grid"></div>
+</div>
+<div id="info"><strong id="judul"></strong><small id="lokasi"></small></div>
+<div id="notif" hidden>
+  <span id="notif-teks"></span>
+  <button id="notif-aksi" hidden>Unduh</button>
+  <a id="notif-link" download hidden>Unduh</a>
+  <button id="notif-tutup" aria-label="Tutup notifikasi">✕</button>
+</div>
+<div id="notif-atas" hidden>
+  <span id="notif-atas-teks"></span>
+  <button id="notif-atas-tutup" aria-label="Tutup notifikasi">✕</button>
+</div>
+
+<script src="lib/pannellum.js"></script>
+<script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script>
+<script src="lib/d3-array.min.js"></script>
+<script src="lib/d3-geo.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script src="lib/dunia.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+// Donasi (QR Saweria)
+$("qr-img").src = typeof QR_DONASI !== "undefined" ? QR_DONASI : "assets/qr-saweria.png";
+const sLink = $("saweria-link");
+if (LINK_DONASI) { sLink.href = LINK_DONASI; } else { sLink.style.display = "none"; }
+$("donasi").onclick = () => $("modal-donasi").showModal();
+$("modal-donasi").addEventListener("click", e => {
+  if (e.target === $("modal-donasi")) $("modal-donasi").close();
+});
+
+let view, aktifFile = null;
+function formatTgl(iso) {
+  if (!iso) return "";
+  const d = new Date(iso + "T00:00:00");
+  return isNaN(d) ? iso : d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function getSortedFoto() {
+  const mode = $("sort-select").value;
+  return [...FOTO].sort((a, b) => {
+    const ta = a.tanggal || "", tb = b.tanggal || "";
+    if (mode === "date-desc") return tb.localeCompare(ta);
+    if (mode === "date-asc") return ta.localeCompare(tb);
+    if (mode === "name-asc") return a.judul.localeCompare(b.judul, "id");
+    if (mode === "name-desc") return b.judul.localeCompare(a.judul, "id");
+    return 0;
+  });
+}
+
+function tandaiAktif() {
+  [...$("film").children].forEach(b => {
+    b.classList.toggle("aktif", b.dataset.file === aktifFile);
+  });
+}
+
+const MAX_TEX = (() => {
+  try {
+    const c = document.createElement("canvas");
+    const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+    return gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096;
+  } catch (e) {
+    return 4096;
+  }
+})();
+
+const resSelect = $("res-select");
+let modeRes = localStorage.getItem("modeRes") || "web";
+resSelect.value = modeRes;
+
+function namaWebp(f) {
+  return f.webp || f.file.replace(/\.(jpe?g|png|webp)$/i, ".webp");
+}
+
+let notifTimer;
+let notifLandscapeSudah = false;
+
+function tampilNotif(teks, aksi, urlAsli) {
+  const box = $("notif"), btn = $("notif-aksi"), lnk = $("notif-link");
+  $("notif-teks").textContent = teks;
+  btn.hidden = !aksi;
+  lnk.hidden = !urlAsli;
+  if (aksi) btn.onclick = aksi;
+  if (urlAsli) lnk.href = urlAsli;
+  box.hidden = false;
+
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => {
+    box.hidden = true;
+  }, 2500);
+}
+
+let notifAtasTimer;
+function tampilNotifAtas(teks) {
+  const box = $("notif-atas");
+  $("notif-atas-teks").textContent = teks;
+  box.hidden = false;
+
+  clearTimeout(notifAtasTimer);
+  notifAtasTimer = setTimeout(() => {
+    box.hidden = true;
+  }, 2500);
+}
+
+$("notif-atas-tutup").onclick = () => {
+  clearTimeout(notifAtasTimer);
+  $("notif-atas").hidden = true;
+};
+
+
+$("notif-tutup").onclick = () => {
+  clearTimeout(notifTimer);
+  $("notif").hidden = true;
+};
+
+function muatPano(f) {
+  if (view) view.destroy();
+  const terlaluBesar = f.w && f.w > MAX_TEX;
+  const wp = namaWebp(f);
+
+  let modeDipakai = modeRes;
+  if (terlaluBesar && modeRes !== "web") {
+    modeDipakai = "web";
+  }
+
+  let sumber = "web/" + wp;
+  if (modeDipakai === "full") sumber = "full/" + wp;
+  if (modeDipakai === "foto") sumber = "foto/" + f.file;
+
+view = pannellum.viewer("pano", {
+    type: "equirectangular",
+    panorama: sumber,
+    preview: "thumb/" + wp,
+    autoLoad: true,
+    autoRotate: -2
+  });
+
+ view.on("load", () => {
+    const isPortrait = window.matchMedia("(orientation: portrait)").matches;
+    if (isPortrait && !notifLandscapeSudah) {
+      notifLandscapeSudah = true;
+      tampilNotifAtas("Putar layar ke mode lanskap untuk pengalaman terbaik");
+    }
+  });
+
+
+  if (terlaluBesar && modeRes !== "web") {
+    tampilNotif(`Batas layar ${MAX_TEX}px)`, null, "foto/" + f.file);
+  } else if (modeDipakai === "web") {
+    tampilNotif("Mode hemat (WebP)", () => {
+      modeRes = terlaluBesar ? "web" : "full";
+      localStorage.setItem("modeRes", modeRes);
+      resSelect.value = modeRes;
+      if (terlaluBesar) {
+        window.open("foto/" + f.file, "_blank", "noopener");
+      } else {
+        muatPano(f);
+      }
+    });
+  } else {
+    $("notif").hidden = true;
+  }
+}
+
+resSelect.onchange = () => {
+  modeRes = resSelect.value;
+  localStorage.setItem("modeRes", modeRes);
+  const f = FOTO.find(x => x.file === aktifFile);
+  if (f) muatPano(f);
+};
+
+function pilih(f) {
+  tampilPeta(false);
+  if (aktifFile === f.file) return;
+  aktifFile = f.file;
+  tandaiAktif();
+  muatPano(f);
+  $("asli").href = "foto/" + f.file;
+  $("judul").textContent = f.judul;
+  $("lokasi").textContent = f.lokasi;
+}
+
+function renderFilm() {
+  const film = $("film");
+  film.innerHTML = "";
+  getSortedFoto().forEach(f => {
+    const b = document.createElement("button");
+    b.dataset.file = f.file;
+    if (f.file === aktifFile) b.classList.add("aktif");
+    const tgl = formatTgl(f.tanggal);
+    b.innerHTML = `<img src="thumb/${namaWebp(f)}" alt="" loading="lazy"><span>${f.judul}</span>${tgl ? `<small>${tgl}</small>` : ""}`;
+    b.onclick = () => { pilih(f); if (innerWidth <= 600) atur(false); };
+    film.appendChild(b);
+  });
+}
+
+$("sort-select").onchange = renderFilm;
+const gridToggle = $("grid-toggle");
+if (gridToggle) {
+  const pakai2Grid = localStorage.getItem("filmGrid2") === "1";
+  gridToggle.checked = pakai2Grid;
+  $("film").classList.toggle("grid-2", pakai2Grid);
+  $("laci").classList.toggle("mode-2", pakai2Grid);
+  gridToggle.onchange = () => {
+    const aktif = gridToggle.checked;
+    localStorage.setItem("filmGrid2", aktif ? "1" : "0");
+    $("film").classList.toggle("grid-2", aktif);
+    $("laci").classList.toggle("mode-2", aktif);
+  };
+}
+$("info-btn").onclick = () => $("tentang").showModal();
+
+// Bola dunia
+const kanvas = $("globe"), ctx = kanvas.getContext("2d");
+const daratan = topojson.feature(DUNIA, DUNIA.objects.land);
+const proyeksi = d3.geoOrthographic().rotate([-113, 5]);
+const jalur = d3.geoPath(proyeksi, ctx);
+let zoom = 1, tekan = null, jarak = 0;
+const adaLokasi = f => Number.isFinite(f.lat) && Number.isFinite(f.lon);
+const depan = f => d3.geoDistance([f.lon, f.lat], [-proyeksi.rotate()[0], -proyeksi.rotate()[1]]) < Math.PI / 2;
+function gambar() {
+  if (kanvas.hidden) return;
+  const w = innerWidth, h = innerHeight, r = devicePixelRatio || 1;
+  kanvas.width = w * r; kanvas.height = h * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+  proyeksi.translate([w / 2, h / 2]).scale(Math.min(w, h) * .4 * zoom);
+  const isi = (obj, warna) => { ctx.beginPath(); jalur(obj); ctx.fillStyle = warna; ctx.fill(); };
+  isi({ type: "Sphere" }, "#12395f");
+  isi(daratan, "#4f8a5b");
+  FOTO.filter(f => adaLokasi(f) && depan(f)).forEach(f => {
+    const [x, y] = proyeksi([f.lon, f.lat]);
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fillStyle = "#ffb547"; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
+  });
+}
+function tampilPeta(ya) {
+  kanvas.hidden = !ya;
+  gambar();
+}
+const jari = new Map();
+kanvas.onpointerdown = e => { jari.set(e.pointerId, e); kanvas.setPointerCapture(e.pointerId); tekan = { x: e.clientX, y: e.clientY }; jarak = 0; };
+kanvas.onpointermove = e => {
+  const lama = jari.get(e.pointerId);
+  if (!lama) return;
+  if (jari.size === 2) {
+    const lain = [...jari.values()].find(p => p.pointerId !== e.pointerId);
+    const sebelum = Math.hypot(lama.clientX - lain.clientX, lama.clientY - lain.clientY);
+    const sesudah = Math.hypot(e.clientX - lain.clientX, e.clientY - lain.clientY);
+    if (sebelum) zoom = Math.min(6, Math.max(.7, zoom * sesudah / sebelum));
+    jarak = 99;
+  } else {
+    const [lx, ly] = proyeksi.rotate(), k = .25 / zoom;
+    proyeksi.rotate([lx + (e.clientX - lama.clientX) * k, Math.max(-90, Math.min(90, ly - (e.clientY - lama.clientY) * k))]);
+    jarak = Math.max(jarak, Math.hypot(e.clientX - tekan.x, e.clientY - tekan.y));
+  }
+  jari.set(e.pointerId, e); gambar();
+};
+kanvas.onpointerup = e => {
+  jari.delete(e.pointerId);
+  if (jarak > 6) return;
+  const f = FOTO.find(item => {
+    if (!adaLokasi(item) || !depan(item)) return false;
+    const [x, y] = proyeksi([item.lon, item.lat]);
+    return Math.hypot(x - e.clientX, y - e.clientY) < 16;
+  });
+  if (!f) return;
+  if (innerWidth <= 600) atur(false);
+  if (aktifFile === f.file) tampilPeta(false); else pilih(f);
+};
+kanvas.onpointercancel = e => jari.delete(e.pointerId);
+kanvas.onwheel = e => { zoom = Math.min(6, Math.max(.7, zoom * (e.deltaY < 0 ? 1.1 : .9))); gambar(); };
+addEventListener("resize", gambar);
+
+// Inisialisasi awal
+renderFilm();
+const awal = getSortedFoto()[0];
+if (awal) pilih(awal);
+
+// Laci: bisa diketuk, atau ditarik lalu dilepas
+const laci = $("laci"), gagang = $("gagang");
+let terbuka = false, mulai = null, geser = 0;
+function atur(buka) {
+  terbuka = buka;
+  laci.style.transition = "";
+  laci.style.transform = `translateX(${buka ? 0 : -100}%)`;
+}
+gagang.onpointerdown = e => { mulai = e.clientX; geser = 0; gagang.setPointerCapture(e.pointerId); laci.style.transition = "none"; };
+gagang.onpointermove = e => {
+  if (mulai === null) return;
+  geser = e.clientX - mulai;
+  const w = laci.offsetWidth;
+  laci.style.transform = `translateX(${Math.min(0, Math.max(-w, (terbuka ? 0 : -w) + geser))}px)`;
+};
+gagang.onpointerup = () => { mulai = null; atur(Math.abs(geser) < 8 ? !terbuka : geser > 0); };
+gagang.onpointercancel = () => { mulai = null; atur(terbuka); };
+gagang.onclick = e => { if (e.detail === 0) atur(!terbuka); };
+atur(innerWidth > 600);
+
+const galeriModal = $("galeri-modal");
+const galeriGrid = $("galeri-grid");
+
+function renderGaleriGrid() {
+  const daftar = typeof getSortedFoto === "function" ? getSortedFoto() : FOTO;
+  $("galeri-jumlah").textContent = daftar.length;
+  galeriGrid.innerHTML = "";
+
+  daftar.forEach((item) => {
+    const wp = typeof namaWebp === "function" ? namaWebp(item) : item.webp;
+    const tgl = typeof formatTgl === "function" ? formatTgl(item.tanggal) : (item.tanggal || "");
+    const card = document.createElement("div");
+    card.className = "galeri-card";
+    card.innerHTML = `
+      <img src="thumb/${wp}" alt="${item.judul}" loading="lazy">
+      <div class="galeri-card-info">
+        <strong>${item.judul}</strong>
+        <small>${tgl}</small>
+      </div>
+    `;
+    card.onclick = () => {
+      galeriModal.hidden = true;
+      pilih(item);
+    };
+    galeriGrid.appendChild(card);
+  });
+}
+
+$("btn-galeri").onclick = () => {
+  renderGaleriGrid();
+  galeriModal.hidden = false;
+};
+
+$("galeri-tutup").onclick = () => {
+  galeriModal.hidden = true;
+};
+
+// Tekan tombol Esc untuk menutup galeri
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !galeriModal.hidden) {
+    galeriModal.hidden = true;
+  }
+});
+</script>
+</body>
+</html>

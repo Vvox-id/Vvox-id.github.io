@@ -76,6 +76,7 @@ body {
   color: var(--text);
   text-decoration: none;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .logo-accent {
